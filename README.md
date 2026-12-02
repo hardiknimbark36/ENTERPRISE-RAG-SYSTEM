@@ -11,7 +11,7 @@ Unlike generic AI chatbots that guess or hallucinate, AskDoc AI refuses to answe
 
 ---
 
-## 🎯 The Problem This Solves
+##  The Problem This Solves
 
 Companies cannot deploy generic LLMs (like ChatGPT) directly to customers or employees because they:
 - Hallucinate facts with full confidence
@@ -22,7 +22,7 @@ Companies cannot deploy generic LLMs (like ChatGPT) directly to customers or emp
 
 ---
 
-## ✨ Key Features
+##  Key Features
 
 -  **Authenticated Access** - Secure sign-in/sign-up flow using Clerk
 -  **PDF Upload & Processing** - Automatic chunking and vectorization of documents
@@ -33,7 +33,7 @@ Companies cannot deploy generic LLMs (like ChatGPT) directly to customers or emp
 
 ---
 
-## 🏗️ System Architecture
+##  System Architecture
 
 ```mermaid
 flowchart TD
@@ -110,7 +110,7 @@ This section documents real problems solved during development - not just a tuto
 *Supports Google OAuth and Email - secured by Clerk* 
 <img width="953" height="636" alt="Sign in 2" src="https://github.com/user-attachments/assets/65c38976-3d8d-49de-8683-b2e84b88bfe9" />
 
-### 💬 Step 3 - Live Chat With Your Document
+### Step 3 - Live Chat With Your Document
 *Upload any PDF and get grounded, verified answers instantly*
 <img width="1189" height="971" alt="Image" src="https://github.com/user-attachments/assets/dea0a7b3-e324-4c3c-9953-452f705162f2" />
 
