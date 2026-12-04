@@ -47,14 +47,18 @@ cohere_client = cohere.ClientV2(api_key=COHERE_API_KEY)
 groq_client = Groq(api_key=GROQ_API_KEY)
 
 
-def get_embedding(text: str):
-    """Generates document passage embeddings via Pinecone's hosted inference API."""
-    embedding_response = pc.inference.embed(
-        model=EMBEDDING_MODEL,
-        inputs=[text],
-        parameters={"input_type": "passage", "truncate": "END"},
-    )
-    return embedding_response.data[0].values
+def get_embeddings_batch(texts: list[str], batch_size: int = 96):
+    """Generates passage embeddings in batches via Pinecone's hosted inference API."""
+    all_embeddings = []
+    for i in range(0, len(texts), batch_size):
+        batch = texts[i : i + batch_size]
+        response = pc.inference.embed(
+            model=EMBEDDING_MODEL,
+            inputs=batch,
+            parameters={"input_type": "passage", "truncate": "END"},
+        )
+        all_embeddings.extend(item.values for item in response.data)
+    return all_embeddings
 
 
 def get_query_embedding(text: str):
@@ -108,9 +112,10 @@ async def upload_document(file: UploadFile = File(...)):
 
         print(f"Extracted {len(chunks)} chunks from {file.filename}")
 
+        embeddings = get_embeddings_batch(chunks)
+
         vectors_to_upsert = []
-        for idx, chunk in enumerate(chunks):
-            embedding = get_embedding(chunk)
+        for idx, (chunk, embedding) in enumerate(zip(chunks, embeddings)):
             vectors_to_upsert.append({
                 "id": f"{file.filename}_chunk_{idx}",
                 "values": embedding,
