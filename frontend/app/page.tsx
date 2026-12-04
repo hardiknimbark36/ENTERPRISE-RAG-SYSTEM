@@ -2,6 +2,8 @@
 import { useState } from "react";
 import { useAuth, SignInButton, UserButton } from "@clerk/nextjs";
 
+const MAX_FILE_SIZE_BYTES = 4 * 1024 * 1024; // 4 MB (leaves headroom under Vercel's 4.5 MB limit)
+
 export default function Home() {
   const { isLoaded, isSignedIn } = useAuth();
   const [question, setQuestion] = useState("");
@@ -27,7 +29,10 @@ export default function Home() {
       });
 
       const data = await response.json();
-      setHistory([...newHistory, { role: "AI", content: data.answer }]);
+      setHistory([
+        ...newHistory,
+        { role: "AI", content: data.answer || data.error || "Unable to get a response from the server." },
+      ]);
     } catch (error) {
       setHistory([...newHistory, { role: "AI", content: "Error connecting to backend." }]);
     }
@@ -38,7 +43,12 @@ export default function Home() {
   const handleUpload = async () => {
     if (!file) return;
 
-    setUploadStatus("Uploading to AskDocAI...");
+    if (file.size > MAX_FILE_SIZE_BYTES) {
+      setUploadStatus("❌ File exceeds the 4 MB limit. Please upload a smaller or compressed PDF.");
+      return;
+    }
+
+    setUploadStatus("Uploading and indexing PDF...");
     const formData = new FormData();
     formData.append("file", file);
 
@@ -51,7 +61,7 @@ export default function Home() {
       if (response.ok) {
         setUploadStatus("✅ Upload successful! You can now ask questions.");
       } else {
-        setUploadStatus("❌ Upload failed. Check the backend terminal.");
+        setUploadStatus("❌ Upload failed. Ensure the file is a text-based PDF under 4 MB and try again.");
       }
     } catch (error) {
       setUploadStatus("❌ Error connecting to backend.");
@@ -86,8 +96,11 @@ export default function Home() {
             <div className="flex items-center justify-center gap-4">
               <input
                 type="file"
-                accept="application/pdf"
-                onChange={(e) => setFile(e.target.files?.[0] || null)}
+                accept=".pdf,application/pdf"
+                onChange={(e) => {
+                  setFile(e.target.files?.[0] || null);
+                  setUploadStatus("");
+                }}
                 className="text-sm text-gray-400 file:mr-4 file:py-2 file:px-4 file:rounded-md file:border-0 file:text-sm file:font-semibold file:bg-gray-700 file:text-white hover:file:bg-gray-600 cursor-pointer"
               />
               <button
@@ -98,9 +111,14 @@ export default function Home() {
                 Upload PDF
               </button>
             </div>
+
+            <p className="text-xs text-gray-400 -mt-1">
+              Text-based PDFs only • Max 4 MB
+            </p>
+
             {uploadStatus && <p className="text-sm text-blue-400">{uploadStatus}</p>}
 
-            {/* --- NEW RENDER COLD-START WARNING --- */}
+            {/* --- RENDER COLD-START WARNING --- */}
             <div className="mt-2 text-center max-w-md p-3 bg-gray-800/40 border border-gray-700/50 rounded-lg">
               <p className="text-xs text-gray-400 leading-relaxed">
                 ⚙️ <strong className="text-gray-300">Performance Note:</strong> This app uses a free backend instance. If idle, the server can take up to <span className="text-blue-400 font-semibold">50 seconds to wake up</span> on your first request.
@@ -115,7 +133,7 @@ export default function Home() {
               history.map((msg, index) => (
                 <div key={index} className={`p-4 rounded-lg w-3/4 ${msg.role === "User" ? "bg-blue-600 self-end text-right" : "bg-gray-700 self-start text-left"}`}>
                   <span className="font-bold text-sm opacity-75">{msg.role}</span>
-                  <p className="mt-1">{msg.content}</p>
+                  <p className="mt-1 whitespace-pre-wrap">{msg.content}</p>
                 </div>
               ))
             )}
