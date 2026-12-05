@@ -6,7 +6,7 @@ Unlike generic AI chatbots that guess or hallucinate, AskDoc AI scores every ret
 
 🔗 **[Live Demo](https://enterprise-rag-system-one.vercel.app/)** &nbsp;|&nbsp; 📂 **[Backend API](https://enterprise-rag-system-2lqh.onrender.com/docs)**
 
-![AskDoc-AI Demo](https://github.com/user-attachments/assets/93057dc9-7be3-4752-8191-002e3519b03e)
+<img width="400" height="223" alt="AskDoc-AI_Demo" src="https://github.com/user-attachments/assets/5137fdee-3e1b-4b81-8b90-51d0cc90094f" />
 
 ---
 
